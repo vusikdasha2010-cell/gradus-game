@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ГРАДУС: Новогодняя Вечеринка</title>
+
+  <!-- Настройки PWA для Safari / iOS (добавление на главный экран без рамок) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ГРАДУС">
+  <meta name="theme-color" content="#0d0b1a">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Иконка для главного экрана iOS (встроенный SVG Data URI, не требует внешних файлов) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff2e93'/%3E%3Cstop offset='100%25' stop-color='%2300e5ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230d0b1a'/%3E%3Ccircle cx='90' cy='90' r='70' fill='none' stroke='url(%23g)' stroke-width='6'/%3E%3Ctext x='90' y='112' font-size='78' text-anchor='middle'%3E%F0%9F%8D%B8%3C/text%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0d0b1a;
+      --card-bg: #17132c;
+      --neon-pink: #ff2e93;
+      --neon-cyan: #00e5ff;
+      --neon-gold: #ffd166;
+      --neon-purple: #9b5de5;
+      --neon-green: #06d6a0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 46, 147, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(155, 93, 229, 0.14) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Учет "челки" и полоски Home на iPhone */
+    .safe-top {
+      padding-top: max(env(safe-area-inset-top), 14px);
+    }
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 16px);
+    }
+
+    /* Анимация падающего снега/конфетти */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Стеклянные панели */
+    .glass {
+      background: rgba(25, 20, 48, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Неоновое свечение */
+    .glow-pink { box-shadow: 0 0 22px rgba(255, 46, 147, 0.35); }
+    .glow-cyan { box-shadow: 0 0 22px rgba(0, 229, 255, 0.3); }
+    .glow-gold { box-shadow: 0 0 22px rgba(255, 209, 102, 0.35); }
+
+    /* Анимация появления карточки */
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95) rotate(-1.5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    .card-animate {
+      animation: cardPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Анимация нажатия кнопок */
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+      filter: brightness(1.1);
+    }
+
+    /* Скрытие скроллбара */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Волны жидкости в Королевском Кубке */
+    @keyframes liquidWave {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-8px); }
+    }
+    .cup-liquid {
+      transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+  <!-- Фоновый снег и новогодние огоньки -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Основной контейнер приложения -->
+  <div class="relative z-10 flex flex-col min-h-screen max-w-md mx-auto w-full safe-top safe-bottom px-4">
+
+    <!-- Верхняя панель -->
+    <header class="flex items-center justify-between py-2 mb-3">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('menu')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-cyan-400 flex items-center justify-center text-xl shadow-lg glow-pink">
+          🍸
+        </div>
+        <div>
+          <h1 class="text-lg font-black tracking-tight leading-none bg-gradient-to-r from-pink-400 via-amber-200 to-cyan-300 bg-clip-text text-transparent">
+            ГРАДУС
+          </h1>
+          <p class="text-[11px] font-semibold text-purple-200/80 tracking-wide">
+            НОВОГОДНЯЯ ВЕЧЕРИНКА
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Кнопка звука -->
+        <button id="sound-btn" onclick="toggleSound()" class="glass btn-press w-10 h-10 rounded-xl flex items-center justify-center text-lg" aria-label="Звук">
+          🔊
+        </button>
+        <!-- Кнопка добавления на экран (iOS) -->
+        <button onclick="openModal('pwa-modal')" class="glass btn-press w-10 h-10 rounded-xl flex items-center justify-center text-lg" aria-label="Добавить на экран">
+          📲
+        </button>
+      </div>
+    </header>
+
+    <!-- ЭКРАН 1: ГЛАВНОЕ МЕНЮ -->
+    <main id="view-menu" class="flex-1 flex flex-col gap-4 pb-4">
+      <!-- Баннер игроков -->
+      <div class="glass rounded-3xl p-4 flex items-center justify-between cursor-pointer btn-press border border-pink-500/30" onclick="switchView('players')">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-2xl">
+            👥
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              Игроки: <span id="menu-players-count" class="text-pink-400">3</span>
+            </div>
+            <div id="menu-players-preview" class="text-xs text-purple-200/75 truncate max-w-[180px]">
+              Аня, Макс, Дима
+            </div>
+          </div>
+        </div>
+        <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 text-cyan-300">
+          Изм.
+        </span>
+      </div>
+
+      <!-- Выбор уровня безумия -->
+      <div class="glass rounded-3xl p-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-purple-300/80 mb-2.5">
+          Уровень вечеринки
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setDifficulty('light')" id="diff-light" class="diff-btn btn-press rounded-2xl py-2.5 px-2 text-center border transition-all">
+            <div class="text-lg">🥂</div>
+            <div class="text-xs font-extrabold mt-0.5">Лайт</div>
+            <div class="text-[10px] opacity-70">Разминка</div>
+          </button>
+          <button onclick="setDifficulty('medium')" id="diff-medium" class="diff-btn btn-press rounded-2xl py-2.5 px-2 text-center border transition-all">
+            <div class="text-lg">🎉</div>
+            <div class="text-xs font-extrabold mt-0.5">Средний</div>
+            <div class="text-[10px] opacity-70">Вечеринка</div>
+          </button>
+          <button onclick="setDifficulty('hard')" id="diff-hard" class="diff-btn btn-press rounded-2xl py-2.5 px-2 text-center border transition-all">
+            <div class="text-lg">🔥</div>
+            <div class="text-xs font-extrabold mt-0.5">Хард</div>
+            <div class="text-[10px] opacity-70">Новый Год!</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Режимы игры -->
+      <div class="flex flex-col gap-3">
+        <!-- 1. Алко-Колода -->
+        <button onclick="startDeckMode()" class="btn-press w-full text-left rounded-3xl p-5 bg-gradient-to-br from-pink-600/90 via-purple-700/90 to-indigo-900/90 border border-pink-400/40 glow-pink relative overflow-hidden">
+          <div class="absolute -right-4 -top-4 text-7xl opacity-15">🃏</div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-amber-200 mb-2">
+                ХИТ • 60+ карточек
+              </span>
+              <h2 class="text-xl font-black text-white leading-tight">Алко-Колода</h2>
+              <p class="text-xs text-pink-100/85 mt-1">
+                Задания, правила, категории, баттлы и новогодние тосты
+              </p>
+            </div>
+            <span class="text-2xl ml-2">→</span>
+          </div>
+        </button>
+
+        <!-- 2. Колесо Фортуны -->
+        <button onclick="switchView('wheel')" class="btn-press w-full text-left rounded-3xl p-4 glass border border-cyan-400/35 glow-cyan flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl">
+              🎡
+            </div>
+            <div>
+              <h2 class="text-base font-black text-white">Колесо Фортуны</h2>
+              <p class="text-xs text-cyan-100/75">Крути рулетку — судьба решит, кто пьёт!</p>
+            </div>
+          </div>
+          <span class="text-xl text-cyan-300">→</span>
+        </button>
+
+        <!-- 3. Королевский Кубок -->
+        <button onclick="startCupMode()" class="btn-press w-full text-left rounded-3xl p-4 glass border border-amber-400/35 glow-gold flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">
+              👑
+            </div>
+            <div>
+              <h2 class="text-base font-black text-white">Королевский Кубок</h2>
+              <p class="text-xs text-amber-100/75">Мини-версия King's Cup: 4-й Король пьёт до дна!</p>
+            </div>
+          </div>
+          <span class="text-xl text-amber-300">→</span>
+        </button>
+      </div>
+
+      <div class="mt-auto pt-2 text-center text-[11px] text-purple-200/50">
+        Пейте ответственно и с удовольствием. С Новым годом! 🎄✨
+      </div>
+    </main>
+
+    <!-- ЭКРАН 2: ИГРОКИ (SETUP) -->
+    <section id="view-players" class="hidden flex-1 flex flex-col gap-4 pb-4">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('menu')" class="glass btn-press px-3.5 py-2 rounded-xl text-xs font-bold text-cyan-300">
+          ← Меню
+        </button>
+        <h2 class="text-base font-black">Участники</h2>
+        <div class="w-14"></div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 flex flex-col gap-3">
+        <form onsubmit="addPlayer(event)" class="flex gap-2">
+          <input
+            id="player-name-input"
+            type="text"
+            maxlength="18"
+            placeholder="Имя игрока..."
+            class="flex-1 bg-black/40 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-pink-400"
+          >
+          <button type="submit" class="btn-press bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl px-5 py-3 text-sm font-black shadow-lg">
+            +
+          </button>
+        </form>
+        <p class="text-[11px] text-purple-200/65">
+          Добавьте от 2 игроков. Имена сохраняются автоматически.
+        </p>
+      </div>
+
+      <div id="players-list" class="flex flex-col gap-2 overflow-y-auto no-scrollbar max-h-[48vh]"></div>
+
+      <button onclick="switchView('menu')" class="mt-auto btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-sm font-black shadow-lg">
+        Готово! В меню
+      </button>
+    </section>
+
+    <!-- ЭКРАН 3: АЛКО-КОЛОДА -->
+    <section id="view-deck" class="hidden flex-1 flex flex-col gap-3 pb-4">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('menu')" class="glass btn-press px-3 py-2 rounded-xl text-xs font-bold text-cyan-300">
+          ← Меню
+        </button>
+        <button onclick="openModal('rules-modal')" class="glass btn-press px-3 py-2 rounded-xl text-xs font-bold text-amber-300 flex items-center gap-1.5 border border-amber-400/30">
+          📜 Правила (<span id="active-rules-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Кто сейчас ходит -->
+      <div class="flex items-center justify-between px-1">
+        <div class="text-xs font-semibold text-purple-200/80">
+          Ход игрока: <span id="deck-current-player" class="text-sm font-black text-pink-400 ml-1">—</span>
+        </div>
+        <div class="text-xs font-bold text-purple-300/70">
+          Карта <span id="deck-card-number">1</span>/<span id="deck-card-total">60</span>
+        </div>
+      </div>
+
+      <!-- Игровая карточка -->
+      <div id="deck-card-container" class="flex-1 flex flex-col justify-center">
+        <div id="deck-card" class="glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between border-2 border-pink-500/40 shadow-2xl relative overflow-hidden card-animate">
+          <div id="deck-card-glow" class="absolute -top-16 -right-16 w-40 h-40 rounded-full blur-3xl opacity-30 bg-pink-500 pointer-events-none"></div>
+
+          <div class="flex items-center justify-between relative z-10">
+            <span id="deck-card-badge" class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/40">
+              🍷 ВЫПИТЬ
+            </span>
+            <span id="deck-card-icon" class="text-3xl">🥂</span>
+          </div>
+
+          <div class="my-6 relative z-10">
+            <h3 id="deck-card-title" class="text-2xl font-black text-white leading-snug mb-3">
+              Загрузка...
+            </h3>
+            <p id="deck-card-desc" class="text-base text-purple-100/90 leading-relaxed font-medium">
+              ...
+            </p>
+          </div>
+
+          <div class="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span id="deck-card-penalty" class="text-xs font-extrabold text-amber-300">
+              Штраф: 2 глотка
+            </span>
+            <button onclick="saveCurrentRuleIfRule()" id="save-rule-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-500/30 text-purple-200 border border-purple-400/40">
+              + В правила
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="grid grid-cols-2 gap-3 mt-2">
+        <button onclick="nextCard('drink')" class="btn-press py-4 px-3 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-black text-sm shadow-lg flex flex-col items-center justify-center gap-0.5">
+          <span class="text-lg">🍻</span>
+          <span>Выпил / Отказ</span>
+        </button>
+        <button onclick="nextCard('done')" class="btn-press py-4 px-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-sm shadow-lg flex flex-col items-center justify-center gap-0.5">
+          <span class="text-lg">✅</span>
+          <span>Сделал! Дальше</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: КОЛЕСО ФОРТУНЫ -->
+    <section id="view-wheel" class="hidden flex-1 flex flex-col gap-4 pb-4">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('menu')" class="glass btn-press px-3 py-2 rounded-xl text-xs font-bold text-cyan-300">
+          ← Меню
+        </button>
+        <h2 class="text-base font-black">Колесо Фортуны</h2>
+        <div class="w-14"></div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 flex flex-col items-center gap-3">
+        <div class="text-xs font-bold text-purple-200/80">
+          Крутит: <span id="wheel-player" class="text-cyan-300 font-black text-sm">—</span>
+        </div>
+
+        <!-- Контейнер колеса -->
+        <div class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
+          <!-- Указатель сверху -->
+          <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 text-3xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.8)]">
+            🔻
+          </div>
+          <canvas id="wheel-canvas" class="w-full h-full rounded-full shadow-2xl"></canvas>
+        </div>
+
+        <!-- Результат -->
+        <div id="wheel-result" class="w-full text-center py-3 px-4 rounded-2xl bg-black/35 border border-white/10 min-h-[64px] flex flex-col items-center justify-center">
+          <div class="text-xs text-purple-300/80">Нажми кнопку, чтобы испытать удачу!</div>
+        </div>
+      </div>
+
+      <button id="spin-btn" onclick="spinWheel()" class="mt-auto btn-press w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-black text-base shadow-lg glow-cyan">
+        🎡 КРУТИТЬ КОЛЕСО
+      </button>
+    </section>
+
+    <!-- ЭКРАН 5: КОРОЛЕВСКИЙ КУБОК (KING'S CUP) -->
+    <section id="view-cup" class="hidden flex-1 flex flex-col gap-3 pb-4">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('menu')" class="glass btn-press px-3 py-2 rounded-xl text-xs font-bold text-cyan-300">
+          ← Меню
+        </button>
+        <div class="glass px-3 py-1.5 rounded-xl text-xs font-black text-amber-300 border border-amber-400/30">
+          Королей: <span id="kings-count">0</span> / 4 👑
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <div class="text-xs font-semibold text-purple-200/80">
+          Тянет: <span id="cup-current-player" class="text-amber-300 font-black text-sm">—</span>
+        </div>
+        <div class="text-xs font-bold text-purple-300/70">
+          Осталось карт: <span id="cup-remaining">20</span>
+        </div>
+      </div>
+
+      <!-- Визуальный кубок -->
+      <div class="glass rounded-3xl p-4 flex flex-col items-center gap-3 flex-1 justify-between">
+        <div class="relative w-32 h-36 flex items-end justify-center">
+          <!-- Бокал -->
+          <div class="relative w-24 h-32 rounded-b-3xl rounded-t-md border-4 border-white/60 overflow-hidden bg-white/5 shadow-inner">
+            <div id="cup-liquid" class="cup-liquid w-full bg-gradient-to-t from-amber-500 via-pink-500 to-purple-400 absolute bottom-0 left-0 opacity-85" style="height: 8%;">
+              <div class="w-full h-2 bg-white/40 blur-[1px]"></div>
+            </div>
+            <!-- Пузырьки -->
+            <div class="absolute bottom-3 left-4 w-2 h-2 rounded-full bg-white/40"></div>
+            <div class="absolute bottom-8 right-5 w-1.5 h-1.5 rounded-full bg-white/40"></div>
+            <div class="absolute bottom-14 left-7 w-1 h-1 rounded-full bg-white/30"></div>
+          </div>
+          <div class="absolute -bottom-1 w-28 h-2 rounded-full bg-white/20"></div>
+        </div>
+
+        <!-- Текущая вытянутая карта -->
+        <div id="cup-card-box" class="w-full rounded-2xl bg-black/40 border border-amber-400/30 p-4 text-center min-h-[135px] flex flex-col items-center justify-center">
+          <div id="cup-card-rank" class="text-3xl font-black text-amber-300 mb-1">🃏</div>
+          <div id="cup-card-title" class="text-base font-black text-white">Нажми «Тянуть карту»</div>
+          <div id="cup-card-desc" class="text-xs text-purple-200/80 mt-1 leading-relaxed">
+            Каждая карта доливает градус в общий кубок. Кто вытянет 4-го Короля — пьёт до дна!
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button id="cup-draw-btn" onclick="drawCupCard()" class="btn-press w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 text-white font-black text-base shadow-lg glow-gold">
+          👑 ТЯНУТЬ КАРТУ
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: АКТИВНЫЕ ПРАВИЛА -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 border border-amber-400/35 max-h-[75vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-amber-300">📜 Активные правила</h3>
+        <button onclick="closeModal('rules-modal')" class="w-8 h-8 rounded-full bg-white/10 text-sm font-bold">✕</button>
+      </div>
+      <div id="rules-list" class="flex flex-col gap-2 overflow-y-auto no-scrollbar flex-1 mb-3"></div>
+      <div class="flex gap-2">
+        <button onclick="clearRules()" class="flex-1 py-2.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold border border-rose-400/30">
+          Сбросить все
+        </button>
+        <button onclick="closeModal('rules-modal')" class="flex-1 py-2.5 rounded-xl bg-white/15 text-white text-xs font-bold">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ИНСТРУКЦИЯ ДЛЯ SAFARI (iOS) -->
+  <div id="pwa-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-cyan-400/40 text-center">
+      <div class="text-4xl mb-2">📲</div>
+      <h3 class="text-lg font-black text-white mb-2">Добавить на экран iPhone</h3>
+      <p class="text-xs text-purple-100/85 leading-relaxed mb-4">
+        Чтобы открывать <b>ГРАДУС</b> как настоящее приложение без рамок Safari:
+      </p>
+      <div class="text-left bg-black/40 rounded-2xl p-3.5 text-xs text-purple-100 space-y-2.5 mb-4 border border-white/10">
+        <div class="flex items-start gap-2.5">
+          <span class="font-black text-cyan-300">1.</span>
+          <span>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) внизу Safari.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="font-black text-cyan-300">2.</span>
+          <span>Пролистайте меню и выберите <b>«На экран „Домой“»</b>.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="font-black text-cyan-300">3.</span>
+          <span>Нажмите <b>«Добавить»</b> в правом верхнем углу. Готово! 🎄</span>
+        </div>
+      </div>
+      <button onclick="closeModal('pwa-modal')" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-sm font-black">
+        Понятно!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API — без внешних mp3 файлов)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playClick() { playTone(520, 0.05, 'triangle', 0.06); }
+    function playFlip() {
+      playTone(300, 0.06, 'sine', 0.07);
+      setTimeout(() => playTone(460, 0.08, 'sine', 0.06), 45);
+    }
+    function playWin() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.16, 'triangle', 0.08), i * 80);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playClick();
+    }
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ИГРЫ И LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'gradus_party_state_v1';
+
+    let state = {
+      players: ['Аня', 'Макс', 'Дима'],
+      difficulty: 'medium', // light | medium | hard
+      activeRules: [],
+      playerIndex: 0
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.players) && saved.players.length > 0) {
+          state = { ...state, ...saved };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. НАВИГАЦИЯ И МОДАЛКИ
+    // =========================================================================
+    function switchView(viewName) {
+      playClick();
+      ['menu', 'players', 'deck', 'wheel', 'cup'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+      });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+
+      if (viewName === 'menu') renderMenuSummary();
+      if (viewName === 'players') renderPlayers();
+      if (viewName === 'wheel') {
+        updateWheelPlayer();
+        resizeAndDrawWheel();
+      }
+    }
+
+    function openModal(id) {
+      playClick();
+      if (id === 'rules-modal') renderRulesModal();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      playClick();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderMenuSummary() {
+      document.getElementById('menu-players-count').textContent = state.players.length;
+      document.getElementById('menu-players-preview').textContent =
+        state.players.length ? state.players.join(', ') : 'Добавьте игроков!';
+
+      ['light', 'medium', 'hard'].forEach(d => {
+        const el = document.getElementById('diff-' + d);
+        if (state.difficulty === d) {
+          el.className = 'diff-btn btn-press rounded-2xl py-2.5 px-2 text-center border-2 transition-all ' +
+            (d === 'light' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' :
+             d === 'medium' ? 'bg-pink-500/25 border-pink-400 text-pink-200' :
+             'bg-amber-500/25 border-amber-400 text-amber-200');
+        } else {
+          el.className = 'diff-btn btn-press rounded-2xl py-2.5 px-2 text-center border border-white/10 bg-white/5 text-purple-200/70 transition-all';
+        }
+      });
+    }
+
+    function setDifficulty(level) {
+      playClick();
+      state.difficulty = level;
+      saveState();
+      renderMenuSummary();
+    }
+
+    // =========================================================================
+    // 4. УПРАВЛЕНИЕ ИГРОКАМИ
+    // =========================================================================
+    function renderPlayers() {
+      const container = document.getElementById('players-list');
+      container.innerHTML = '';
+      if (state.players.length === 0) {
+        container.innerHTML = '<div class="text-center text-sm text-purple-200/60 py-6">Список пуст. Добавьте хотя бы 2 человек!</div>';
+        return;
+      }
+      state.players.forEach((name, idx) => {
+        const row = document.createElement('div');
+        row.className = 'glass rounded-2xl px-4 py-3 flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-xs font-black">${idx + 1}</span>
+            <span class="font-bold text-sm">${escapeHtml(name)}</span>
+          </div>
+          <button onclick="removePlayer(${idx})" class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs btn-press">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById('player-name-input');
+      const name = input.value.trim();
+      if (!name) return;
+      playClick();
+      state.players.push(name);
+      input.value = '';
+      saveState();
+      renderPlayers();
+    }
+
+    function removePlayer(idx) {
+      playClick();
+      state.players.splice(idx, 1);
+      if (state.playerIndex >= state.players.length) state.playerIndex = 0;
+      saveState();
+      renderPlayers();
+    }
+
+    function getCurrentPlayer() {
+      if (state.players.length === 0) return 'Игрок';
+      return state.players[state.playerIndex % state.players.length];
+    }
+
+    function getRandomOtherPlayer(excludeName) {
+      const others = state.players.filter(p => p !== excludeName);
+      if (others.length === 0) return 'сосед справа';
+      return others[Math.floor(Math.random() * others.length)];
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // =========================================================================
+    // 5. БАЗА КАРТОЧЕК ДЛЯ АЛКО-КОЛОДЫ (60+ карточек)
+    // =========================================================================
+    const CATEGORY_META = {
+      drink: { label: 'ВЫПИТЬ', icon: '🍷', color: 'pink', badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-400/40', glow: '#ff2e93', border: 'border-pink-500/40' },
+      rule: { label: 'ПРАВИЛО', icon: '📜', color: 'purple', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40', glow: '#9b5de5', border: 'border-purple-500/40' },
+      category: { label: 'КАТЕГОРИЯ', icon: '🧠', color: 'cyan', badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40', glow: '#00e5ff', border: 'border-cyan-500/40' },
+      never: { label: 'Я НИКОГДА НЕ', icon: '🙈', color: 'emerald', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', glow: '#06d6a0', border: 'border-emerald-500/40' },
+      tod: { label: 'ПРАВДА / ДЕЙСТВИЕ', icon: '🎭', color: 'blue', badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-400/40', glow: '#3b82f6', border: 'border-blue-500/40' },
+      battle: { label: 'БАТТЛ', icon: '⚔️', color: 'orange', badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-400/40', glow: '#f97316', border: 'border-orange-500/40' },
+      newyear: { label: 'НОВЫЙ ГОД', icon: '🎄', color: 'gold', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40', glow: '#ffd166', border: 'border-amber-400/50' }
+    };
+
+    const ALL_CARDS = [
+      // ВЫПИТЬ
+      { type: 'drink', level: 'light', title: 'Пьют все в чёрном!', desc: 'Если на тебе есть чёрная одежда — сделай глоток.', penalty: '1 глоток' },
+      { type: 'drink', level: 'light', title: 'Выбери жертву', desc: '{P}, выбери любого игрока — вы пьёте вместе на брудершафт или по глотку.', penalty: 'По 2 глотка' },
+      { type: 'drink', level: 'light', title: 'Телефономания', desc: 'У кого сейчас меньше всего процентов зарядки на телефоне — тот пьёт!', penalty: '2 глотка' },
+      { type: 'drink', level: 'medium', title: 'Пьют соседи', desc: 'Игроки слева и справа от {P} делают по хорошему глотку.', penalty: '2 глотка' },
+      { type: 'drink', level: 'medium', title: 'Водопад!', desc: '{P} начинает пить. Остальные не имеют права остановиться, пока не остановится предыдущий по кругу.', penalty: 'Пока не выдохнешь' },
+      { type: 'drink', level: 'hard', title: 'Король вечеринки', desc: '{P} раздаёт 5 глотков любым игрокам (можно все одному!).', penalty: '5 глотков' },
+      { type: 'drink', level: 'light', title: 'Глаза в глаза', desc: 'Те, у кого карие глаза — пьют! Остальные смеются.', penalty: '1 глоток' },
+      { type: 'drink', level: 'medium', title: 'Загадочный глоток', desc: 'Пьёт тот, кто последним сегодня пил воду или сок.', penalty: '2 глотка' },
+      { type: 'drink', level: 'hard', title: 'Штраф за скромность', desc: 'Кто сегодня ни разу не фотографировался — пьёт шот или 3 глотка.', penalty: '3 глотка' },
+      { type: 'drink', level: 'medium', title: 'Крайний', desc: 'Самый высокий и самый низкий игрок за столом пьют вместе.', penalty: '2 глотка' },
+
+      // ПРАВИЛА
+      { type: 'rule', level: 'light', title: 'Запрет на «ДА»', desc: 'Никому нельзя говорить слово «ДА». Кто скажет — пьёт глоток!', penalty: '1 глоток за нарушение' },
+      { type: 'rule', level: 'light', title: 'Мизинчик вверх', desc: 'Перед каждым глотком все обязаны оттопырить мизинец как аристократы.', penalty: '1 глоток' },
+      { type: 'rule', level: 'medium', title: 'Не тыкай пальцем', desc: 'Запрещено показывать на кого-то пальцем. Только взглядом или локтем!', penalty: '2 глотка' },
+      { type: 'rule', level: 'medium', title: 'Режим вежливости', desc: 'Обращаться друг к другу можно только по имени и отчеству (или на «Вы»).', penalty: '1 глоток' },
+      { type: 'rule', level: 'hard', title: 'Без телефонов', desc: 'Кто первый возьмёт телефон в руки без разрешения стола — пьёт до дна своего бокала.', penalty: 'Штрафной бокал' },
+      { type: 'rule', level: 'medium', title: 'Хранитель стакана', desc: 'Пить можно только левой рукой. Правши, держитесь!', penalty: '1 глоток' },
+      { type: 'rule', level: 'light', title: 'Никаких имён', desc: 'Нельзя называть других игроков по настоящему имени.', penalty: '1 глоток' },
+      { type: 'rule', level: 'hard', title: 'Запретное слово', desc: '{P} придумывает одно обычное слово (например, «пить» или «блин»), которое всем запрещено говорить.', penalty: '2 глотка' },
+
+      // КАТЕГОРИИ
+      { type: 'category', level: 'light', title: 'Бренды автомобилей', desc: 'По кругу начиная с {P} называйте марки авто. Кто затупит или повторится — пьёт.', penalty: '2 глотка' },
+      { type: 'category', level: 'light', title: 'Новогодние фильмы', desc: 'Называйте по очереди фильмы, которые смотрят на Новый год.', penalty: '2 глотка' },
+      { type: 'category', level: 'medium', title: 'Коктейли и напитки', desc: 'По кругу называйте алкогольные коктейли. Время на ответ — 4 секунды!', penalty: '2 глотка' },
+      { type: 'category', level: 'light', title: 'Страны Европы', desc: 'Называйте страны Европы по кругу, начиная с {P}.', penalty: '1 глоток' },
+      { type: 'category', level: 'medium', title: 'Отмазки перед начальником', desc: 'Каждый придумывает отмазку, почему он не пришёл на работу 1 января.', penalty: '2 глотка' },
+      { type: 'category', level: 'hard', title: 'Цвета без чёрного и белого', desc: 'По кругу называйте цвета, которые есть в этой комнате.', penalty: '2 глотка' },
+      { type: 'category', level: 'medium', title: 'Животные на букву К', desc: 'Кто не успел назвать животное за 3 секунды — пьёт.', penalty: '2 глотка' },
+      { type: 'category', level: 'light', title: 'Топ закусок', desc: 'По кругу называйте лучшие закуски под алкоголь.', penalty: '1 глоток' },
+
+      // Я НИКОГДА НЕ...
+      { type: 'never', level: 'light', title: 'Я никогда не...', desc: '...не засыпал(а) прямо в новогоднюю ночь до 02:00.', penalty: 'Кто делал — пьёт!' },
+      { type: 'never', level: 'light', title: 'Я никогда не...', desc: '...не врал(а) о том, что уже выхожу, хотя ещё даже не одевался.', penalty: 'Кто делал — пьёт!' },
+      { type: 'never', level: 'medium', title: 'Я никогда не...', desc: '...не отправлял(а) пьяное сообщение, о котором жалел(а) утром.', penalty: '2 глотка' },
+      { type: 'never', level: 'medium', title: 'Я никогда не...', desc: '...не танцевал(а) на столе или на барной стойке.', penalty: '2 глотка' },
+      { type: 'never', level: 'hard', title: 'Я никогда не...', desc: '...не терял(а) телефон, ключи или куртку после тусовки.', penalty: '3 глотка' },
+      { type: 'never', level: 'medium', title: 'Я никогда не...', desc: '...не притворялся трезвым перед родителями или полицией.', penalty: '2 глотка' },
+      { type: 'never', level: 'light', title: 'Я никогда не...', desc: '...не ел(а) оливье 3 дня подряд.', penalty: '1 глоток' },
+      { type: 'never', level: 'hard', title: 'Я никогда не...', desc: '...не влюблялся(лась) в человека за один вечер на вечеринке.', penalty: '2 глотка' },
+
+      // ПРАВДА ИЛИ ДЕЙСТВИЕ
+      { type: 'tod', level: 'light', title: 'Самый странный подарок', desc: '{P}, расскажи о самом нелепом подарке, который ты получал(а).', penalty: 'Отказ: 2 глотка' },
+      { type: 'tod', level: 'medium', title: 'Тост без запинки', desc: '{P}, встань и скажи торжественный тост на 20 секунд, используя слово «мандарин».', penalty: 'Отказ: 2 глотка' },
+      { type: 'tod', level: 'medium', title: 'Комплимент соседу', desc: '{P}, скажи искренний и смелый комплимент игроку {O}.', penalty: 'Отказ: 2 глотка' },
+      { type: 'tod', level: 'hard', title: 'Последнее фото', desc: '{P}, покажи всем последнее фото из своей галереи (без прокрутки!).', penalty: 'Отказ: 3 глотка' },
+      { type: 'tod', level: 'medium', title: 'Секрет вечера', desc: '{P}, кто из присутствующих, по-твоему, быстрее всех напьётся сегодня?', penalty: 'Отказ: 2 глотка' },
+      { type: 'tod', level: 'light', title: 'Актёрское мастерство', desc: '{P}, изобрази пьяного оленя Санты без слов. Остальные угадывают!', penalty: 'Отказ: 2 глотка' },
+      { type: 'tod', level: 'hard', title: 'История стыда', desc: '{P}, расскажи самую неловкую историю из своей жизни, которая случилась в этом году.', penalty: 'Отказ: 3 глотка' },
+      { type: 'tod', level: 'medium', title: 'Загадочный звонок', desc: '{P}, отправь эмодзи «🎄🔥» случайному контакту из последних 5 чатов.', penalty: 'Отказ: 3 глотка' },
+
+      // БАТТЛЫ
+      { type: 'battle', level: 'light', title: 'Гляделки', desc: '{P} против {O}: кто первый моргнёт или засмеётся — тот пьёт!', penalty: 'Проигравший: 2 глотка' },
+      { type: 'battle', level: 'light', title: 'Камень-ножницы-бумага', desc: '{P} и {O} играют до 2 побед. Проигравший выпивает!', penalty: '2 глотка' },
+      { type: 'battle', level: 'medium', title: 'Кто быстрее?', desc: '{P} и {O}: кто первый дотронется до чего-то красного в комнате — победил.', penalty: 'Проигравший: 2 глотка' },
+      { type: 'battle', level: 'medium', title: 'Рифма-баттл', desc: '{P} и {O} по очереди говорят рифму к слову «СНЕГ». Кто затупит — пьёт.', penalty: '2 глотка' },
+      { type: 'battle', level: 'hard', title: 'Армрестлинг', desc: '{P} против {O}: битва на локтях на столе (аккуратно со стаканами!).', penalty: 'Проигравший: 3 глотка' },
+      { type: 'battle', level: 'medium', title: 'Стендап-дуэль', desc: '{P} и {O} рассказывают по одному анекдоту. Стол голосует, кто смешнее.', penalty: 'Проигравший: 2 глотка' },
+
+      // НОВЫЙ ГОД
+      { type: 'newyear', level: 'light', title: 'Чокаемся все!', desc: 'Забываем про проблемы уходящего года — все поднимают бокалы и пьют!', penalty: 'Все по глотку 🥂' },
+      { type: 'newyear', level: 'light', title: 'Снежинка вечера', desc: 'Все, у кого в одежде или аксессуарах есть белый цвет — пьют за чистое начало!', penalty: '1 глоток' },
+      { type: 'newyear', level: 'medium', title: 'Обещание на 2027', desc: '{P}, назови одно громкое обещание на следующий год. Если не выполнишь — проставляешься!', penalty: 'Подтверди глотком' },
+      { type: 'newyear', level: 'medium', title: 'Снежный ком', desc: 'Каждый по кругу называет, что хорошего случилось в этом году. Все пьют в конце!', penalty: 'Общий тост!' },
+      { type: 'newyear', level: 'hard', title: 'Бой курантов', desc: '{P} считает от 12 до 1. На счёт «1» все одновременно кричат «С НОВЫМ ГОДОМ!» и пьют!', penalty: 'Последний пьёт двойную' },
+      { type: 'newyear', level: 'light', title: 'Пожелание соседу', desc: 'Каждый желает что-то классное игроку слева и выпивает за это.', penalty: '1 глоток' },
+      { type: 'newyear', level: 'medium', title: 'Дед Мороз', desc: '{P} сегодня Дед Мороз: он может назначить «подарок» (2 глотка) любому игроку.', penalty: '2 глотка' },
+      { type: 'newyear', level: 'hard', title: 'За мандаринки!', desc: 'Кто сегодня уже съел хотя бы одну мандаринку — пьёт за удачу. Кто нет — пьёт за штраф!', penalty: 'По 2 глотка' }
+    ];
+
+    let currentDeck = [];
+    let deckPos = 0;
+    let currentCardObj = null;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildDeck() {
+      let filtered = ALL_CARDS;
+      if (state.difficulty === 'light') {
+        filtered = ALL_CARDS.filter(c => c.level === 'light' || c.level === 'medium');
+      } else if (state.difficulty === 'hard') {
+        filtered = [...ALL_CARDS, ...ALL_CARDS.filter(c => c.level === 'hard')];
+      }
+      return shuffle(filtered);
+    }
+
+    function startDeckMode() {
+      currentDeck = buildDeck();
+      deckPos = 0;
+      document.getElementById('active-rules-count').textContent = state.activeRules.length;
+      switchView('deck');
+      renderDeckCard();
+    }
+
+    function renderDeckCard() {
+      if (deckPos >= currentDeck.length) {
+        currentDeck = buildDeck();
+        deckPos = 0;
+      }
+
+      const raw = currentDeck[deckPos];
+      const player = getCurrentPlayer();
+      const other = getRandomOtherPlayer(player);
+      const meta = CATEGORY_META[raw.type] || CATEGORY_META.drink;
+
+      currentCardObj = {
+        ...raw,
+        formattedTitle: raw.title.replace('{P}', player).replace('{O}', other),
+        formattedDesc: raw.desc.replace('{P}', player).replace('{O}', other)
+      };
+
+      const cardEl = document.getElementById('deck-card');
+      cardEl.classList.remove('card-animate');
+      void cardEl.offsetWidth; // trigger reflow
+      cardEl.classList.add('card-animate');
+
+      cardEl.className = `glass rounded-[28px] p-6 min-h-[320px] flex flex-col justify-between border-2 ${meta.border} shadow-2xl relative overflow-hidden card-animate`;
+      document.getElementById('deck-card-glow').style.backgroundColor = meta.glow;
+
+      const badge = document.getElementById('deck-card-badge');
+      badge.className = `inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full border ${meta.badgeClass}`;
+      badge.textContent = `${meta.icon} ${meta.label}`;
+
+      document.getElementById('deck-card-icon').textContent = meta.icon;
+      document.getElementById('deck-card-title').textContent = currentCardObj.formattedTitle;
+      document.getElementById('deck-card-desc').textContent = currentCardObj.formattedDesc;
+      document.getElementById('deck-card-penalty').textContent = `⚡ ${currentCardObj.penalty}`;
+
+      document.getElementById('deck-current-player').textContent = player;
+      document.getElementById('deck-card-number').textContent = deckPos + 1;
+      document.getElementById('deck-card-total').textContent = currentDeck.length;
+
+      const saveBtn = document.getElementById('save-rule-badge');
+      if (raw.type === 'rule') {
+        saveBtn.classList.remove('hidden');
+        saveBtn.textContent = '+ В правила';
+      } else {
+        saveBtn.classList.add('hidden');
+      }
+    }
+
+    function nextCard(action) {
+      if (action === 'done') playWin();
+      else playFlip();
+
+      deckPos++;
+      state.playerIndex = (state.playerIndex + 1) % Math.max(1, state.players.length);
+      renderDeckCard();
+    }
+
+    function saveCurrentRuleIfRule() {
+      if (!currentCardObj || currentCardObj.type !== 'rule') return;
+      const text = `${currentCardObj.formattedTitle}: ${currentCardObj.formattedDesc}`;
+      if (!state.activeRules.includes(text)) {
+        state.activeRules.push(text);
+        saveState();
+        document.getElementById('active-rules-count').textContent = state.activeRules.length;
+        const btn = document.getElementById('save-rule-badge');
+        btn.textContent = '✓ Добавлено';
+        playWin();
+      }
+    }
+
+    function renderRulesModal() {
+      const list = document.getElementById('rules-list');
+      list.innerHTML = '';
+      if (state.activeRules.length === 0) {
+        list.innerHTML = '<div class="text-center text-xs text-purple-200/60 py-6">Пока нет активных правил.<br>Когда выпадет карточка «ПРАВИЛО», нажмите «+ В правила».</div>';
+        return;
+      }
+      state.activeRules.forEach((rule, i) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl bg-black/35 border border-white/10 p-3 flex items-start justify-between gap-2 text-xs';
+        div.innerHTML = `
+          <span class="text-purple-100 leading-relaxed">${escapeHtml(rule)}</span>
+          <button onclick="removeRule(${i})" class="text-rose-400 font-bold shrink-0 px-1">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function removeRule(idx) {
+      playClick();
+      state.activeRules.splice(idx, 1);
+      saveState();
+      document.getElementById('active-rules-count').textContent = state.activeRules.length;
+      renderRulesModal();
+    }
+
+    function clearRules() {
+      playClick();
+      state.activeRules = [];
+      saveState();
+      document.getElementById('active-rules-count').textContent = 0;
+      renderRulesModal();
+    }
+
+    // =========================================================================
+    // 6. КОЛЕСО ФОРТУНЫ (CANVAS)
+    // =========================================================================
+    const WHEEL_SEGMENTS = [
+      { label: '1 глоток', color: '#ff2e93', desc: 'Лёгкая разминка — сделай 1 глоток!' },
+      { label: 'Все пьют!', color: '#9b5de5', desc: 'Общий тост! Все поднимают бокалы!' },
+      { label: 'Выбери жертву', color: '#00bbf9', desc: 'Назначь любого игрока — он пьёт 2 глотка.' },
+      { label: 'Иммунитет', color: '#06d6a0', desc: 'Тебе повезло! Можешь пропустить следующий глоток.' },
+      { label: 'Шот / 3 гл.', color: '#f15bb5', desc: 'Горячий сектор! Шот или 3 уверенных глотка.' },
+      { label: 'Тост за НГ', color: '#ffd166', desc: 'Придумай красивый новогодний тост!' },
+      { label: 'С соседом', color: '#3b82f6', desc: 'Пьёшь вместе с игроком справа!' },
+      { label: 'Правда', color: '#f97316', desc: 'Ответь на любой вопрос от компании.' }
+    ];
+
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+
+    function updateWheelPlayer() {
+      document.getElementById('wheel-player').textContent = getCurrentPlayer();
+    }
+
+    function resizeAndDrawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(220, Math.floor(rect.width));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel(ctx, size);
+    }
+
+    function drawWheel(ctx, size) {
+      const r = size / 2;
+      const step = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(r, r);
+      ctx.rotate(wheelAngle);
+
+      WHEEL_SEGMENTS.forEach((seg, i) => {
+        const start = i * step;
+        const end = start + step;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r - 6, start, end);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.strokeStyle = '#0d0b1a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(start + step / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = seg.color === '#ffd166' ? '#1a1128' : '#ffffff';
+        ctx.font = '800 12px Inter, sans-serif';
+        ctx.fillText(seg.label, r - 18, 4);
+        ctx.restore();
+      });
+
+      // Центр колеса
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#0d0b1a';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', 0, 5);
+
+      ctx.restore();
+    }
+
+    function spinWheel() {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      playFlip();
+
+      const btn = document.getElementById('spin-btn');
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+
+      const spinTime = 3400;
+      const startAngle = wheelAngle;
+      const extraRotation = (Math.PI * 2) * (5 + Math.random() * 4);
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / spinTime);
+        // easeOutCubic
+        const ease = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + extraRotation * ease;
+
+        const canvas = document.getElementById('wheel-canvas');
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width / (window.devicePixelRatio || 1);
+        drawWheel(ctx, size);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          wheelSpinning = false;
+          btn.disabled = false;
+          btn.style.opacity = '1';
+
+          const step = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+          // Указатель сверху (-PI/2)
+          const normalized = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const idx = Math.floor(normalized / step) % WHEEL_SEGMENTS.length;
+          const winner = WHEEL_SEGMENTS[idx];
+
+          playWin();
+          document.getElementById('wheel-result').innerHTML = `
+            <div class="text-sm font-black text-amber-300">${winner.label}</div>
+            <div class="text-xs text-purple-100 mt-0.5">${winner.desc}</div>
+          `;
+          state.playerIndex = (state.playerIndex + 1) % Math.max(1, state.players.length);
+          updateWheelPlayer();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 7. КОРОЛЕВСКИЙ КУБОК (KING'S CUP MINI)
+    // =========================================================================
+    const CUP_CARDS_BASE = [
+      { rank: 'A', title: 'Туз — Водопад!', desc: 'Все начинают пить одновременно по кругу.' },
+      { rank: '2', title: 'Двойка — Ты!', desc: 'Выбери игрока, который сделает 2 глотка.' },
+      { rank: '3', title: 'Тройка — Я!', desc: 'Выпей сам 2 глотка!' },
+      { rank: '6', title: 'Шестёрка — Категория', desc: 'Назови тему, остальные говорят слова по кругу.' },
+      { rank: '7', title: 'Семёрка — Небо!', desc: 'Последний, кто поднимет руку вверх — пьёт!' },
+      { rank: '8', title: 'Восьмёрка — Напарник', desc: 'Выбери напарника: когда пьёшь ты, пьёт и он.' },
+      { rank: '9', title: 'Девятка — Рифма', desc: 'Скажи слово, остальные по кругу придумывают рифмы.' },
+      { rank: '10', title: 'Десятка — Правило', desc: 'Придумай новое правило до конца игры.' },
+      { rank: 'J', title: 'Валет — Мальчики', desc: 'Все парни за столом делают по глотку!' },
+      { rank: 'Q', title: 'Дама — Девочки', desc: 'Все девушки за столом делают по глотку!' },
+      { rank: 'K', title: 'КОРОЛЬ! 👑', desc: 'Долей немного своего напитка в общий Королевский кубок!' },
+      { rank: 'K', title: 'КОРОЛЬ! 👑', desc: 'Долей немного своего напитка в общий Королевский кубок!' },
+      { rank: 'K', title: 'КОРОЛЬ! 👑', desc: 'Долей немного своего напитка в общий Королевский кубок!' },
+      { rank: 'K', title: '4-Й КОРОЛЬ! 👑', desc: 'ПОЗДРАВЛЯЕМ! Ты вытягиваешь 4-го Короля и ПЬЁШЬ КУБОК ДО ДНА!' },
+      { rank: '4', title: 'Четвёрка — Пол', desc: 'Последний, кто коснётся пола — пьёт!' },
+      { rank: '5', title: 'Пятёрка — Тост', desc: 'Скажи короткий тост за Новый год — все пьют.' }
+    ];
+
+    let cupDeck = [];
+    let kingsDrawn = 0;
+
+    function startCupMode() {
+      cupDeck = shuffle(CUP_CARDS_BASE);
+      kingsDrawn = 0;
+      document.getElementById('kings-count').textContent = 0;
+      document.getElementById('cup-remaining').textContent = cupDeck.length;
+      document.getElementById('cup-current-player').textContent = getCurrentPlayer();
+      document.getElementById('cup-liquid').style.height = '8%';
+      document.getElementById('cup-card-rank').textContent = '🃏';
+      document.getElementById('cup-card-title').textContent = 'Нажми «Тянуть карту»';
+      document.getElementById('cup-card-desc').textContent = 'Каждая карта доливает градус в общий кубок. Кто вытянет 4-го Короля — пьёт до дна!';
+      document.getElementById('cup-draw-btn').textContent = '👑 ТЯНУТЬ КАРТУ';
+      switchView('cup');
+    }
+
+    function drawCupCard() {
+      if (cupDeck.length === 0) {
+        startCupMode();
+        return;
+      }
+
+      const card = cupDeck.pop();
+      const player = getCurrentPlayer();
+      playFlip();
+
+      let title = card.title;
+      let desc = card.desc;
+
+      if (card.rank === 'K') {
+        kingsDrawn++;
+        document.getElementById('kings-count').textContent = kingsDrawn;
+        if (kingsDrawn >= 4) {
+          title = '4-Й КОРОЛЬ! 👑🔥';
+          desc = `${player}, ты вытянул(а) последнего Короля! Пей до дна (или 3 больших глотка)!`;
+          playWin();
+          document.getElementById('cup-draw-btn').textContent = '🔄 НАЧАТЬ ЗАНОВО';
+          cupDeck = [];
+        }
+      }
+
+      const progress = Math.min(96, 8 + Math.round(((CUP_CARDS_BASE.length - cupDeck.length) / CUP_CARDS_BASE.length) * 86));
+      document.getElementById('cup-liquid').style.height = progress + '%';
+      document.getElementById('cup-remaining').textContent = cupDeck.length;
+      document.getElementById('cup-card-rank').textContent = card.rank;
+      document.getElementById('cup-card-title').textContent = title;
+      document.getElementById('cup-card-desc').textContent = desc;
+
+      state.playerIndex = (state.playerIndex + 1) % Math.max(1, state.players.length);
+      document.getElementById('cup-current-player').textContent = getCurrentPlayer();
+    }
+
+    // =========================================================================
+    // 8. АНИМАЦИЯ СНЕГА / КОНФЕТТИ НА ФОНЕ
+    // =========================================================================
+    function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, flakes;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        flakes = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2.4,
+          s: 0.4 + Math.random() * 0.9,
+          d: Math.random() * 0.6 - 0.3,
+          color: Math.random() > 0.85 ? 'rgba(255, 209, 102, 0.55)' : 'rgba(255, 255, 255, 0.35)'
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        flakes.forEach(f => {
+          f.y += f.s;
+          f.x += f.d;
+          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.color;
+          ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        if (!document.getElementById('view-wheel').classList.contains('hidden')) {
+          resizeAndDrawWheel();
+        }
+      });
+
+      resize();
+      tick();
+    }
+
+    // Старт приложения
+    window.onload = function () {
+      loadState();
+      renderMenuSummary();
+      initSnow();
+    };
+  </script>
+</body>
+</html>
